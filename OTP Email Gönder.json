@@ -1,0 +1,144 @@
+{
+  "name": "OTP Email Gönder",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "otp-kod-gonder",
+        "responseMode": "responseNode",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "https://otpmailsistemi.netlify.app"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              },
+              {
+                "name": "Access-Control-Max-Age",
+                "value": "3600"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2c4a2c22-db49-4b25-ad8c-78fe795fafb8",
+      "name": "Webhook",
+      "webhookId": "b933e30e-6734-47b2-88de-718158cf7470",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const kod = Math.floor(100000 + Math.random() * 900000).toString();\nconst email = $input.item.json.body.email;\nreturn { email: email, kod: kod };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "716e074e-f353-450e-bd4f-85fe937dd326",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "fromEmail": "yunusemresancak6161@gmail.com",
+        "toEmail": "={{ $json.body.email }}",
+        "subject": "Doğrulama Kodunuz",
+        "html": "=<div style=\"font-family: Arial, sans-serif; padding: 20px;\">\n    <h2 style=\"color: #667eea;\">Doğrulama Kodunuz</h2>\n    <p>Merhaba,</p>\n    <p>Doğrulama kodunuz:</p>\n    <div style=\"background: #f3f4f6; padding: 15px; border-radius: 8px; text-align: center; font-size: 24px; font-weight: bold; letter-spacing: 5px;\">\n        {{ $json.kod }}\n    </div>\n    <p style=\"color: #666; margin-top: 20px;\">Bu kod 10 dakika geçerlidir.</p>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        624,
+        0
+      ],
+      "id": "255df834-4e23-4619-8da6-cdc46ea2b6d2",
+      "name": "Send email",
+      "webhookId": "fe78eba8-201f-4a8b-a923-a43e093ad750",
+      "credentials": {
+        "smtp": {
+          "id": "sHl51RjV8uDZ6Y74",
+          "name": "SMTP account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": true,\n  \"message\": \"Kod gönderildi\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        416,
+        0
+      ],
+      "id": "f693ac38-8d3a-496f-8979-7dc58cae467a",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "b5484f0e-57fb-436c-a7bc-69e835865627",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "20f5073a904b82ed6d56eaa5545c1374ddc221371beaf58e3db893e6af144e65"
+  },
+  "id": "XTEynXYU0In4-NPvr-p3T",
+  "tags": []
+}
